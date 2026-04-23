@@ -559,7 +559,9 @@ function insertArs(syllable) {
 }
 
 function removeArs(word) {
-  return word.replace(/ars/gi, '');
+  const idx = word.toLowerCase().lastIndexOf('ars');
+  if (idx === -1) return word;
+  return word.slice(0, idx) + word.slice(idx + 3);
 }
 
 function toGaul(word) {
@@ -584,7 +586,11 @@ function buildBreakdown(word, dir) {
   if (!word.trim()) return 'Ketik sebuah kata untuk melihat breakdown pola...';
   if (dir === 'normal') {
     const stripped = toNormal(word);
-    return `"<b>${word}</b>" → hapus semua "ars" → "<b class="hl">${stripped}</b>"`;
+    const idx = word.toLowerCase().lastIndexOf('ars');
+    const marker = idx !== -1
+      ? `"<b>${word.slice(0, idx)}<span class="hl">ars</span>${word.slice(idx + 3)}</b>"`
+      : `"<b>${word}</b>"`;
+    return `${marker} → hapus sisipan "ars" → "<b class="hl">${stripped}</b>"`;
   }
   const syls = getSyllables(word);
   if (!syls.length) return '';
