@@ -1,0 +1,23 @@
+services:
+  efekllopocak:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: efekllopocak
+    restart: unless-stopped
+    ports:
+      - "3013:3013"
+    networks:
+      - efekllopocak-net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.efekllopocak.rule=Host(`efekllopocak.gpadaka.com`)"
+      - "traefik.http.routers.efekllopocak.entrypoints=websecure"
+      - "traefik.http.routers.efekllopocak.tls=true"
+      - "traefik.http.routers.efekllopocak.tls.certresolver=cloudflare"
+      - "traefik.http.services.efekllopocak.loadbalancer.server.port=3013"
+      - "traefik.http.routers.efekllopocak.priority=10"
+
+networks:
+  efekllopocak-net:
+    external: true

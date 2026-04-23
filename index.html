@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Translator Bahasa Gaul — efekllopocak</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f11;
+      --surface: #18181c;
+      --surface2: #222228;
+      --border: rgba(255,255,255,0.08);
+      --border-hover: rgba(255,255,255,0.16);
+      --accent: #7c6af7;
+      --accent-dim: rgba(124,106,247,0.15);
+      --accent-glow: rgba(124,106,247,0.35);
+      --text: #f0eff8;
+      --muted: #888799;
+      --muted2: #555465;
+      --success: #4ade80;
+      --success-dim: rgba(74,222,128,0.12);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─── header ─── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(15,15,17,0.85);
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .logo-text { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+    .logo-sub  { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+    .header-badge {
+      margin-left: auto;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* ─── main ─── */
+    main {
+      flex: 1;
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 5rem;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    .hero h1 {
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 0.75rem;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--muted); font-size: 0.95rem; max-width: 480px; margin: 0 auto; line-height: 1.6; }
+
+    /* ─── tab switcher ─── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 1.5rem;
+      width: fit-content;
+    }
+    .tab-btn {
+      padding: 7px 20px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .tab-btn:hover:not(.active) { color: var(--text); }
+
+    /* ─── translator card ─── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .translate-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: stretch;
+      min-height: 180px;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+    }
+    .pane-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted2);
+      padding: 14px 16px 8px;
+      font-weight: 600;
+    }
+    .pane textarea {
+      flex: 1;
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      color: var(--text);
+      font-size: 1.2rem;
+      font-weight: 500;
+      padding: 4px 16px 16px;
+      line-height: 1.5;
+      font-family: inherit;
+      min-height: 120px;
+    }
+    .pane textarea::placeholder { color: var(--muted2); font-weight: 400; }
+
+    .pane-output {
+      padding: 4px 16px 16px;
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: var(--accent);
+      line-height: 1.5;
+      min-height: 120px;
+      word-break: break-word;
+      cursor: default;
+    }
+    .pane-output.empty { color: var(--muted2); font-weight: 400; }
+
+    .divider-col {
+      width: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      flex-direction: column;
+      gap: 10px;
+    }
+    .swap-btn {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .swap-btn:hover { border-color: var(--accent); color: var(--accent); transform: rotate(180deg); }
+
+    /* ─── card bottom bar ─── */
+    .card-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .char-count { font-size: 12px; color: var(--muted2); }
+
+    .action-btns { display: flex; gap: 8px; }
+    .act-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .act-btn:hover { border-color: var(--border-hover); color: var(--text); }
+    .act-btn.primary {
+      background: var(--accent-dim);
+      border-color: var(--accent-glow);
+      color: var(--accent);
+    }
+    .act-btn.primary:hover { background: rgba(124,106,247,0.25); }
+    .act-btn.success-flash {
+      background: var(--success-dim);
+      border-color: rgba(74,222,128,0.3);
+      color: var(--success);
+    }
+
+    /* ─── direction indicator ─── */
+    .direction-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+    .dir-tag {
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .dir-tag.active-dir {
+      background: var(--accent-dim);
+      border-color: var(--accent-glow);
+      color: var(--accent);
+    }
+    .dir-arrow { color: var(--muted2); font-size: 14px; }
+
+    /* ─── pola panel ─── */
+    .pattern-card {
+      margin-top: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+    }
+    .pattern-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted2);
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .pattern-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+    .ps {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+    .ps .ars { color: var(--accent); font-weight: 700; }
+    .ps-arrow { color: var(--muted2); }
+
+    .breakdown {
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-height: 22px;
+      transition: all 0.2s;
+    }
+    .breakdown b { color: var(--text); }
+    .breakdown .hl { color: var(--accent); }
+
+    /* ─── examples ─── */
+    .examples-section { margin-top: 1.5rem; }
+    .section-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted2);
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--muted);
+      background: var(--surface);
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill:hover {
+      border-color: var(--accent-glow);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .pill .pill-gaul { color: var(--accent); font-weight: 500; }
+
+    /* ─── sentence mode ─── */
+    .sentence-card {
+      margin-top: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .sentence-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted2);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sentence-card textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      color: var(--text);
+      font-size: 1rem;
+      padding: 14px 16px;
+      font-family: inherit;
+      line-height: 1.6;
+    }
+    .sentence-card textarea::placeholder { color: var(--muted2); }
+    .sentence-output {
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      font-size: 1rem;
+      color: var(--accent);
+      min-height: 48px;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+    .sentence-output.empty { color: var(--muted2); font-style: italic; }
+
+    /* ─── footer ─── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted2);
+    }
+
+    /* ─── responsive ─── */
+    @media (max-width: 600px) {
+      .translate-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+      }
+      .divider-col {
+        flex-direction: row;
+        width: 100%;
+        border-left: none;
+        border-right: none;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        padding: 8px 16px;
+        height: 44px;
+      }
+    }
+
+    /* copy toast */
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      padding: 8px 18px;
+      border-radius: 20px;
+      opacity: 0;
+      transition: all 0.25s;
+      pointer-events: none;
+      z-index: 100;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">🗣️</div>
+  <div>
+    <div class="logo-text">efekllopocak</div>
+    <div class="logo-sub">translator bahasa gaul</div>
+  </div>
+  <div class="header-badge">Pure JS · No Backend</div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Translate Bahasa <span>Gaul</span></h1>
+    <p>Sisipkan "ars" ke suku kata terakhir. <em>gendeng → gendarseng, pedot → pedarsot</em> — otomatis, instan, tanpa server.</p>
+  </div>
+
+  <!-- direction row -->
+  <div class="direction-row">
+    <span class="dir-tag active-dir" id="dir-normal">Biasa</span>
+    <span class="dir-arrow">→</span>
+    <span class="dir-tag" id="dir-gaul">Gaul</span>
+    <div style="margin-left:auto; display:flex; gap:8px;">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="setMode('kata')">Per Kata</button>
+        <button class="tab-btn" onclick="setMode('kalimat')">Kalimat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- word mode -->
+  <div id="mode-kata">
+    <div class="card">
+      <div class="translate-grid">
+        <div class="pane">
+          <div class="pane-label" id="label-in">Kata Biasa</div>
+          <textarea id="input-word" placeholder="Ketik kata..." maxlength="80" oninput="onWordInput()"></textarea>
+        </div>
+        <div class="divider-col">
+          <button class="swap-btn" title="Balik arah" onclick="swapDirection()">⇄</button>
+        </div>
+        <div class="pane">
+          <div class="pane-label" id="label-out">Bahasa Gaul</div>
+          <div class="pane-output empty" id="output-word">hasil...</div>
+        </div>
+      </div>
+      <div class="card-bar">
+        <span class="char-count" id="char-count">0 / 80</span>
+        <div class="action-btns">
+          <button class="act-btn" onclick="clearInput()">✕ Hapus</button>
+          <button class="act-btn primary" id="copy-btn" onclick="copyOutput()">⎘ Salin</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- breakdown -->
+    <div class="pattern-card">
+      <div class="pattern-title">Cara kerja pola</div>
+      <div class="pattern-steps">
+        <span class="ps">suku terakhir</span>
+        <span class="ps-arrow">→</span>
+        <span class="ps">konsonan + <span class="ars">ars</span> + vokal...</span>
+        <span class="ps-arrow">→</span>
+        <span class="ps">gabung lagi</span>
+      </div>
+      <div class="breakdown" id="breakdown">Ketik sebuah kata untuk melihat breakdown pola...</div>
+    </div>
+
+    <!-- examples -->
+    <div class="examples-section">
+      <div class="section-label">Contoh kata</div>
+      <div class="pills" id="pills"></div>
+    </div>
+  </div>
+
+  <!-- sentence mode -->
+  <div id="mode-kalimat" style="display:none;">
+    <div class="sentence-card">
+      <div class="sentence-header">
+        <span id="sent-label-in">Kalimat Biasa</span>
+        <span style="color:var(--muted2); font-size:11px;" id="sent-word-count"></span>
+      </div>
+      <textarea id="input-sent" rows="4" placeholder="Tulis kalimat di sini... (contoh: kamu gendeng banget sih)" oninput="onSentInput()"></textarea>
+      <div class="sentence-output empty" id="output-sent">Terjemahan kalimat muncul di sini...</div>
+    </div>
+    <div style="margin-top:1rem; display:flex; justify-content:flex-end; gap:8px;">
+      <button class="act-btn" onclick="document.getElementById('input-sent').value=''; onSentInput();">✕ Hapus</button>
+      <button class="act-btn primary" onclick="copySent()">⎘ Salin Hasil</button>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  efekllopocak.gpadaka.com &nbsp;·&nbsp; Pure vanilla JS &nbsp;·&nbsp; No backend, no framework, no drama
+</footer>
+
+<div id="toast">✓ Tersalin!</div>
+
+<script>
+/* ─────────────── CORE LOGIC ─────────────── */
+
+const VOWELS = new Set(['a','i','u','e','o']);
+const isVowel = c => VOWELS.has(c.toLowerCase());
+
+function getSyllables(word) {
+  const w = word.toLowerCase();
+  const syls = [];
+  let i = 0;
+  while (i < w.length) {
+    let syl = '';
+    // leading consonants
+    while (i < w.length && !isVowel(w[i])) { syl += w[i]; i++; }
+    // vowel nucleus
+    if (i < w.length) { syl += w[i]; i++; }
+    // trailing consonants (coda) — stop if next char is a consonant followed by a vowel
+    while (i < w.length && !isVowel(w[i])) {
+      if (i + 1 < w.length && isVowel(w[i + 1])) break;
+      syl += w[i]; i++;
+    }
+    if (syl) syls.push(syl);
+  }
+  return syls;
+}
+
+function insertArs(syllable) {
+  const s = syllable.toLowerCase();
+  let j = 0;
+  while (j < s.length && !isVowel(s[j])) j++;
+  const onset = syllable.slice(0, j);
+  const rest  = syllable.slice(j);
+  return onset + 'ars' + rest;
+}
+
+function removeArs(word) {
+  return word.replace(/ars/gi, '');
+}
+
+function toGaul(word) {
+  if (!word.trim()) return '';
+  const syls = getSyllables(word);
+  if (syls.length === 0) return word;
+  const lastSyl  = syls[syls.length - 1];
+  const basePart = word.slice(0, word.length - lastSyl.length);
+  const gaulLast = insertArs(lastSyl);
+  return basePart + gaulLast;
+}
+
+function toNormal(word) {
+  return removeArs(word.toLowerCase());
+}
+
+function translateSentence(sentence, dir) {
+  return sentence.replace(/[a-zA-Z]+/g, w => dir === 'gaul' ? toGaul(w) : toNormal(w));
+}
+
+function buildBreakdown(word, dir) {
+  if (!word.trim()) return 'Ketik sebuah kata untuk melihat breakdown pola...';
+  if (dir === 'normal') {
+    const stripped = toNormal(word);
+    return `"<b>${word}</b>" → hapus semua "ars" → "<b class="hl">${stripped}</b>"`;
+  }
+  const syls = getSyllables(word);
+  if (!syls.length) return '';
+  const last = syls[syls.length - 1];
+  const basePart = word.slice(0, word.length - last.length);
+  let j = 0;
+  while (j < last.length && !isVowel(last[j])) j++;
+  const onset = last.slice(0, j) || '(-)';
+  const rest  = last.slice(j);
+  const gaulLast = insertArs(last);
+  const result = basePart + gaulLast;
+  return `Suku kata: [<b>${syls.join('</b>][<b>')}</b>] · Suku terakhir "<b>${last}</b>" → onset "<b>${onset}</b>" + <b class="hl">ars</b> + "<b>${rest}</b>" = "<b class="hl">${gaulLast}</b>" → hasil: <b class="hl">${result}</b>`;
+}
+
+/* ─────────────── STATE ─────────────── */
+
+let currentMode = 'kata';
+let currentDir  = 'gaul'; // 'gaul' = biasa→gaul, 'normal' = gaul→biasa
+
+const EXAMPLES = [
+  'gendeng','pedot','kontol','turuk','bego','gila','setan',
+  'edan','goblog','bajingan','kampret','asu','cangkruk','males'
+];
+
+/* ─────────────── UI ─────────────── */
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('mode-kata').style.display     = mode === 'kata'     ? '' : 'none';
+  document.getElementById('mode-kalimat').style.display  = mode === 'kalimat'  ? '' : 'none';
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', (i === 0 && mode === 'kata') || (i === 1 && mode === 'kalimat'));
+  });
+}
+
+function setDirection(dir) {
+  currentDir = dir;
+  const toGaulDir = dir === 'gaul';
+  document.getElementById('dir-normal').classList.toggle('active-dir', toGaulDir);
+  document.getElementById('dir-gaul').classList.toggle('active-dir', !toGaulDir);
+  document.getElementById('label-in').textContent   = toGaulDir ? 'Kata Biasa' : 'Kata Gaul';
+  document.getElementById('label-out').textContent  = toGaulDir ? 'Bahasa Gaul' : 'Kata Normal';
+  document.getElementById('sent-label-in').textContent = toGaulDir ? 'Kalimat Biasa' : 'Kalimat Gaul';
+  onWordInput();
+  onSentInput();
+  updatePills();
+}
+
+function swapDirection() {
+  setDirection(currentDir === 'gaul' ? 'normal' : 'gaul');
+}
+
+function onWordInput() {
+  const raw = document.getElementById('input-word').value;
+  const word = raw.trim();
+  const count = raw.length;
+  document.getElementById('char-count').textContent = count + ' / 80';
+
+  const outEl = document.getElementById('output-word');
+  const bdEl  = document.getElementById('breakdown');
+
+  if (!word) {
+    outEl.textContent = 'hasil...';
+    outEl.className = 'pane-output empty';
+    bdEl.innerHTML  = 'Ketik sebuah kata untuk melihat breakdown pola...';
+    return;
+  }
+  const translated = currentDir === 'gaul' ? toGaul(word) : toNormal(word);
+  outEl.textContent = translated;
+  outEl.className = 'pane-output';
+  bdEl.innerHTML = buildBreakdown(word, currentDir);
+}
+
+function onSentInput() {
+  const raw = document.getElementById('input-sent').value;
+  const words = raw.trim().split(/\s+/).filter(Boolean).length;
+  document.getElementById('sent-word-count').textContent = words ? words + ' kata' : '';
+
+  const outEl = document.getElementById('output-sent');
+  if (!raw.trim()) {
+    outEl.textContent = 'Terjemahan kalimat muncul di sini...';
+    outEl.className = 'sentence-output empty';
+    return;
+  }
+  const result = translateSentence(raw, currentDir);
+  outEl.textContent = result;
+  outEl.className = 'sentence-output';
+}
+
+function clearInput() {
+  document.getElementById('input-word').value = '';
+  onWordInput();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg || '✓ Tersalin!';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function copyOutput() {
+  const text = document.getElementById('output-word').textContent;
+  if (!text || text === 'hasil...') return;
+  navigator.clipboard.writeText(text).then(() => showToast('✓ Tersalin!'));
+}
+
+function copySent() {
+  const text = document.getElementById('output-sent').textContent;
+  if (!text || text.includes('muncul di sini')) return;
+  navigator.clipboard.writeText(text).then(() => showToast('✓ Kalimat tersalin!'));
+}
+
+function updatePills() {
+  const container = document.getElementById('pills');
+  container.innerHTML = '';
+  EXAMPLES.forEach(ex => {
+    const gaul = currentDir === 'gaul' ? toGaul(ex) : toNormal(ex + 'arsed');
+    const src  = currentDir === 'gaul' ? ex : toGaul(ex);
+    const dst  = currentDir === 'gaul' ? toGaul(ex) : ex;
+
+    const pill = document.createElement('button');
+    pill.className = 'pill';
+    pill.innerHTML = `${src} <span class="pill-gaul">→ ${dst}</span>`;
+    pill.onclick = () => {
+      document.getElementById('input-word').value = src;
+      onWordInput();
+      window.scrollTo({ top: 200, behavior: 'smooth' });
+    };
+    container.appendChild(pill);
+  });
+}
+
+/* init */
+updatePills();
+</script>
+</body>
+</html>
